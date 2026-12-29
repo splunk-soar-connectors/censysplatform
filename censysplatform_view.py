@@ -236,7 +236,9 @@ def _first_data_dict(result: Any) -> dict[str, Any] | None:
 def _extract_cert_fields(cert: dict[str, Any]) -> dict[str, Any]:
     """Extract cert fields from canonical Censys cert schema."""
     parsed = cert.get("parsed", {})
-    common_names = _normalize_display_list(_safe_get(parsed, "subject.common_name", []), ("name", "value"))
+    common_names = _normalize_display_list(
+        _safe_get(parsed, "subject.common_name", []), ("name", "value")
+    )
 
     return {
         "fingerprint_sha256": cert.get("fingerprint_sha256"),
@@ -249,7 +251,9 @@ def _extract_cert_fields(cert: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _build_host_result(host: dict[str, Any], services: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+def _build_host_result(
+    host: dict[str, Any], services: list[dict[str, Any]] | None = None
+) -> dict[str, Any]:
     services = _ensure_list(services if services is not None else host.get("services"))
 
     service_rows = []
@@ -269,7 +273,9 @@ def _build_host_result(host: dict[str, Any], services: list[dict[str, Any]] | No
                 "transport_protocol": svc.get("transport_protocol"),
                 "scan_time": svc.get("scan_time"),
                 "labels": _normalize_display_list(svc.get("labels"), ("value", "name", "label")),
-                "threat_names": _normalize_display_list(svc.get("threats"), ("name", "value", "id")),
+                "threat_names": _normalize_display_list(
+                    svc.get("threats"), ("name", "value", "id")
+                ),
                 "vulns": _normalize_display_list(svc.get("vulns"), ("id", "name", "cve_id")),
             }
         )
@@ -277,8 +283,12 @@ def _build_host_result(host: dict[str, Any], services: list[dict[str, Any]] | No
         if svc.get("scan_time") is not None:
             service_scan_times.append(str(svc.get("scan_time")))
 
-        service_labels.extend(_normalize_display_list(svc.get("labels"), ("value", "name", "label")))
-        service_threat_names.extend(_normalize_display_list(svc.get("threats"), ("name", "value", "id")))
+        service_labels.extend(
+            _normalize_display_list(svc.get("labels"), ("value", "name", "label"))
+        )
+        service_threat_names.extend(
+            _normalize_display_list(svc.get("threats"), ("name", "value", "id"))
+        )
         service_vulns.extend(_normalize_display_list(svc.get("vulns"), ("id", "name", "cve_id")))
 
     host_labels = _normalize_display_list(host.get("labels"), ("value", "name", "label"))
@@ -286,10 +296,14 @@ def _build_host_result(host: dict[str, Any], services: list[dict[str, Any]] | No
 
     forward_dns_names = _forward_dns_names(host)
 
-    reverse_dns_names = _normalize_display_list(_safe_get(host, "dns.reverse_dns.names", []), ("name", "value"))
+    reverse_dns_names = _normalize_display_list(
+        _safe_get(host, "dns.reverse_dns.names", []), ("name", "value")
+    )
 
     location = host.get("location") if isinstance(host.get("location"), dict) else {}
-    coordinates = location.get("coordinates") if isinstance(location.get("coordinates"), dict) else {}
+    coordinates = (
+        location.get("coordinates") if isinstance(location.get("coordinates"), dict) else {}
+    )
 
     return {
         "ip": host.get("ip"),
@@ -324,7 +338,9 @@ def _build_host_result(host: dict[str, Any], services: list[dict[str, Any]] | No
     }
 
 
-def _build_host_enrichment_result(host: dict[str, Any], services: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+def _build_host_enrichment_result(
+    host: dict[str, Any], services: list[dict[str, Any]] | None = None
+) -> dict[str, Any]:
     services = _ensure_list(services if services is not None else host.get("services"))
 
     service_rows = []
@@ -342,25 +358,35 @@ def _build_host_enrichment_result(host: dict[str, Any], services: list[dict[str,
                 "protocol": svc.get("protocol"),
                 "scan_time": svc.get("scan_time"),
                 "labels": _normalize_display_list(svc.get("labels"), ("value", "name", "label")),
-                "threat_names": _normalize_display_list(svc.get("threats"), ("name", "value", "id")),
+                "threat_names": _normalize_display_list(
+                    svc.get("threats"), ("name", "value", "id")
+                ),
             }
         )
 
         if svc.get("scan_time") is not None:
             service_scan_times.append(str(svc.get("scan_time")))
 
-        service_labels.extend(_normalize_display_list(svc.get("labels"), ("value", "name", "label")))
-        service_threat_names.extend(_normalize_display_list(svc.get("threats"), ("name", "value", "id")))
+        service_labels.extend(
+            _normalize_display_list(svc.get("labels"), ("value", "name", "label"))
+        )
+        service_threat_names.extend(
+            _normalize_display_list(svc.get("threats"), ("name", "value", "id"))
+        )
 
     host_labels = _normalize_display_list(host.get("labels"), ("value", "name", "label"))
     dns_names = _normalize_display_list(_safe_get(host, "dns.names", []), ("name", "value"))
 
     forward_dns_names = _forward_dns_names(host)
 
-    reverse_dns_names = _normalize_display_list(_safe_get(host, "dns.reverse_dns.names", []), ("name", "value"))
+    reverse_dns_names = _normalize_display_list(
+        _safe_get(host, "dns.reverse_dns.names", []), ("name", "value")
+    )
 
     location = host.get("location") if isinstance(host.get("location"), dict) else {}
-    coordinates = location.get("coordinates") if isinstance(location.get("coordinates"), dict) else {}
+    coordinates = (
+        location.get("coordinates") if isinstance(location.get("coordinates"), dict) else {}
+    )
 
     return {
         "ip": host.get("ip"),
@@ -400,7 +426,9 @@ def _build_host_enrichment_result(host: dict[str, Any], services: list[dict[str,
             **_build_reputation(host),
             "evidence": _reputation_evidence_rows(host),
         },
-        "privacy": _flags_from_list(host.get("privacy"), ("anonymous", "proxy", "relay", "tor", "vpn")),
+        "privacy": _flags_from_list(
+            host.get("privacy"), ("anonymous", "proxy", "relay", "tor", "vpn")
+        ),
         "network": _flags_from_list(host.get("network"), ("hosting", "mobile", "satellite")),
         "third_party_records": _build_third_party_rows(host),
     }
@@ -424,7 +452,9 @@ def _build_third_party_rows(host: dict[str, Any]) -> list[dict[str, Any]]:
             if not isinstance(record, dict):
                 continue
 
-            observable = record.get("observable") if isinstance(record.get("observable"), dict) else {}
+            observable = (
+                record.get("observable") if isinstance(record.get("observable"), dict) else {}
+            )
             rows.append(
                 {
                     "provider": provider,
@@ -498,9 +528,15 @@ def _service_match_key(service: dict[str, Any]) -> tuple[Any, Any, Any] | None:
     return key
 
 
-def _extract_search_host_services(hit: dict[str, Any], host: dict[str, Any]) -> list[dict[str, Any]]:
+def _extract_search_host_services(
+    hit: dict[str, Any], host: dict[str, Any]
+) -> list[dict[str, Any]]:
     all_services = [svc for svc in _ensure_list(host.get("services")) if isinstance(svc, dict)]
-    matched_services = [svc for svc in _ensure_list(_safe_get(hit, "host_v1.matched_services", [])) if isinstance(svc, dict)]
+    matched_services = [
+        svc
+        for svc in _ensure_list(_safe_get(hit, "host_v1.matched_services", []))
+        if isinstance(svc, dict)
+    ]
 
     if not matched_services:
         return all_services
@@ -574,7 +610,9 @@ def _build_search_summary_primary(
     return f"{total_hits_int:,} {'asset' if total_hits_int == 1 else 'assets'} matched"
 
 
-def _build_search_summary_secondary(total_hits: Any, processed_hits: int, returned_hits: int) -> str:
+def _build_search_summary_secondary(
+    total_hits: Any, processed_hits: int, returned_hits: int
+) -> str:
     total_hits_int = _safe_int(total_hits, returned_hits)
     if total_hits_int < processed_hits:
         total_hits_int = processed_hits
@@ -600,7 +638,9 @@ def _get_result_param(result: Any, key: str) -> Any:
     return None
 
 
-def _extract_censeye_result_rows(job_results: dict[str, Any], limit: int = 100) -> tuple[list[dict[str, Any]], bool]:
+def _extract_censeye_result_rows(
+    job_results: dict[str, Any], limit: int = 100
+) -> tuple[list[dict[str, Any]], bool]:
     rows: list[dict[str, Any]] = []
     raw_results = _ensure_list(job_results.get("results"))
     truncated = len(raw_results) > limit
@@ -725,10 +765,16 @@ def display_search(provides, all_app_runs, context):
                 if host_resource:
                     host_count += 1
                     if index < SEARCH_WIDGET_MAX_HITS:
-                        host_results.append(_build_host_result(host_resource, _extract_search_host_services(hit, host_resource)))
+                        host_results.append(
+                            _build_host_result(
+                                host_resource, _extract_search_host_services(hit, host_resource)
+                            )
+                        )
                     continue
 
-                cert_resource = _extract_search_hit_resource(hit, "certificate_v1.resource", "cert_v1.resource")
+                cert_resource = _extract_search_hit_resource(
+                    hit, "certificate_v1.resource", "cert_v1.resource"
+                )
                 if cert_resource:
                     cert_count += 1
                     if index < SEARCH_WIDGET_MAX_HITS:
@@ -743,7 +789,9 @@ def display_search(provides, all_app_runs, context):
                 if web_property_resource:
                     web_property_count += 1
                     if index < SEARCH_WIDGET_MAX_HITS:
-                        web_property_results.append(_build_web_property_result(web_property_resource))
+                        web_property_results.append(
+                            _build_web_property_result(web_property_resource)
+                        )
 
             results.append(
                 {
@@ -787,8 +835,14 @@ def display_live_rescan(provides, all_app_runs, context):
             continue
 
         try:
-            initial_scan = d.get("initial_tracked_scan") if isinstance(d.get("initial_tracked_scan"), dict) else {}
-            final_scan = d.get("final_tracked_scan") if isinstance(d.get("final_tracked_scan"), dict) else {}
+            initial_scan = (
+                d.get("initial_tracked_scan")
+                if isinstance(d.get("initial_tracked_scan"), dict)
+                else {}
+            )
+            final_scan = (
+                d.get("final_tracked_scan") if isinstance(d.get("final_tracked_scan"), dict) else {}
+            )
             pre_lookup = d.get("pre_lookup") if isinstance(d.get("pre_lookup"), dict) else {}
             post_lookup = d.get("post_lookup") if isinstance(d.get("post_lookup"), dict) else {}
             diff_entries = []
@@ -805,7 +859,9 @@ def display_live_rescan(provides, all_app_runs, context):
                     }
                 )
 
-            tracked_scan_id = final_scan.get("tracked_scan_id") or initial_scan.get("tracked_scan_id")
+            tracked_scan_id = final_scan.get("tracked_scan_id") or initial_scan.get(
+                "tracked_scan_id"
+            )
             results.append(
                 {
                     "tracked_scan_id": tracked_scan_id,
@@ -881,7 +937,9 @@ def display_host_event_history(provides, all_app_runs, context):
                     }
                 )
 
-            event_times = [str(row.get("event_time")) for row in event_rows if row.get("event_time")]
+            event_times = [
+                str(row.get("event_time")) for row in event_rows if row.get("event_time")
+            ]
             results.append(
                 {
                     "host_id": request.get("host_id") or d.get("host_id"),
@@ -929,8 +987,24 @@ def display_host_service_history(provides, all_app_runs, context):
                         "transport_protocol": item.get("transport_protocol"),
                         "start_time": item.get("start_time"),
                         "end_time": item.get("end_time"),
-                        "vulns": ", ".join(_truncate_list(_normalize_display_list(item.get("vulns"), ("id", "name", "cve_id")), 3)) or "N/A",
-                        "threats": ", ".join(_truncate_list(_normalize_display_list(item.get("threats"), ("name", "value", "id")), 3)) or "N/A",
+                        "vulns": ", ".join(
+                            _truncate_list(
+                                _normalize_display_list(
+                                    item.get("vulns"), ("id", "name", "cve_id")
+                                ),
+                                3,
+                            )
+                        )
+                        or "N/A",
+                        "threats": ", ".join(
+                            _truncate_list(
+                                _normalize_display_list(
+                                    item.get("threats"), ("name", "value", "id")
+                                ),
+                                3,
+                            )
+                        )
+                        or "N/A",
                     }
                 )
 

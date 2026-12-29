@@ -71,8 +71,18 @@ class CensysplatformConnector(BaseConnector):
         placeholder, since a score of 0 is meaningful.
         """
         services = (host_data.get("services") or []) if isinstance(host_data, dict) else []
-        ports = sorted({service.get("port") for service in services if isinstance(service, dict) and service.get("port") is not None})
-        scan_times = [service.get("scan_time") for service in services if isinstance(service, dict) and service.get("scan_time")]
+        ports = sorted(
+            {
+                service.get("port")
+                for service in services
+                if isinstance(service, dict) and service.get("port") is not None
+            }
+        )
+        scan_times = [
+            service.get("scan_time")
+            for service in services
+            if isinstance(service, dict) and service.get("scan_time")
+        ]
         service_count = host_data.get("service_count") if isinstance(host_data, dict) else None
         if service_count is None:
             service_count = len(services)
@@ -202,7 +212,9 @@ class CensysplatformConnector(BaseConnector):
                 output.append(item)
         return output
 
-    def _extract_services_on_host_data(self, result_data: dict[str, Any]) -> tuple[list[dict[str, Any]], str]:
+    def _extract_services_on_host_data(
+        self, result_data: dict[str, Any]
+    ) -> tuple[list[dict[str, Any]], str]:
         ranges = result_data.get("ranges")
         if not isinstance(ranges, list):
             ranges = result_data.get("Ranges")
@@ -269,7 +281,12 @@ class CensysplatformConnector(BaseConnector):
             "certificate": "certificate_id",
         }
         if raw_target_type not in target_type_map:
-            return None, None, None, "Please select 'host', 'web property', or 'certificate' in 'target_type'"
+            return (
+                None,
+                None,
+                None,
+                "Please select 'host', 'web property', or 'certificate' in 'target_type'",
+            )
         if not target_value:
             return None, None, None, "Please provide a non-empty value in 'target_value'"
 
@@ -278,17 +295,34 @@ class CensysplatformConnector(BaseConnector):
             try:
                 ipaddress.ip_address(target_value)
             except ValueError:
-                return None, None, None, "For target type 'host', provide a valid IPv4 or IPv6 value in 'target_value'"
+                return (
+                    None,
+                    None,
+                    None,
+                    "For target type 'host', provide a valid IPv4 or IPv6 value in 'target_value'",
+                )
         elif target_type == "webproperty_id":
             if ":" not in target_value:
-                return None, None, None, "For target type 'web property', 'target_value' must be in '<hostname>:<port>' format"
+                return (
+                    None,
+                    None,
+                    None,
+                    "For target type 'web property', 'target_value' must be in '<hostname>:<port>' format",
+                )
         elif target_type == "certificate_id":
             if not re.fullmatch(r"[A-Fa-f0-9]{64}", target_value):
-                return None, None, None, "For target type 'certificate', 'target_value' must be a 64-character SHA256 hex fingerprint"
+                return (
+                    None,
+                    None,
+                    None,
+                    "For target type 'certificate', 'target_value' must be a 64-character SHA256 hex fingerprint",
+                )
 
         return target_type, target_value, {"target": {target_type: target_value}}, None
 
-    def _create_censeye_job(self, request_body: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
+    def _create_censeye_job(
+        self, request_body: dict[str, Any]
+    ) -> tuple[dict[str, Any] | None, str | None]:
         try:
             with self._create_sdk() as sdk:
                 response = sdk.threat_hunting.create_censeye_job(
@@ -297,9 +331,15 @@ class CensysplatformConnector(BaseConnector):
                 )
                 return self._serialize(response.result.result), None
         except models.SDKBaseError as err:
-            return None, f"HTTP {err.status_code} calling '/v3/threat-hunting/censeye/jobs': {err.message or err.body or 'API error occurred'}"
+            return (
+                None,
+                f"HTTP {err.status_code} calling '/v3/threat-hunting/censeye/jobs': {err.message or err.body or 'API error occurred'}",
+            )
         except Exception as err:
-            return None, f"Failed to call Censys Platform for '/v3/threat-hunting/censeye/jobs': {err!s}"
+            return (
+                None,
+                f"Failed to call Censys Platform for '/v3/threat-hunting/censeye/jobs': {err!s}",
+            )
 
     def _get_censeye_job(self, job_id: str) -> tuple[dict[str, Any] | None, str | None]:
         path = f"/v3/threat-hunting/censeye/jobs/{job_id}"
@@ -311,7 +351,10 @@ class CensysplatformConnector(BaseConnector):
                 )
                 return self._serialize(response.result.result), None
         except models.SDKBaseError as err:
-            return None, f"HTTP {err.status_code} calling '{path}': {err.message or err.body or 'API error occurred'}"
+            return (
+                None,
+                f"HTTP {err.status_code} calling '{path}': {err.message or err.body or 'API error occurred'}",
+            )
         except Exception as err:
             return None, f"Failed to call Censys Platform for '{path}': {err!s}"
 
@@ -331,7 +374,10 @@ class CensysplatformConnector(BaseConnector):
                 )
                 return self._serialize(response.result.result), None
         except models.SDKBaseError as err:
-            return None, f"HTTP {err.status_code} calling '{path}': {err.message or err.body or 'API error occurred'}"
+            return (
+                None,
+                f"HTTP {err.status_code} calling '{path}': {err.message or err.body or 'API error occurred'}",
+            )
         except Exception as err:
             return None, f"Failed to call Censys Platform for '{path}': {err!s}"
 
@@ -421,7 +467,9 @@ class CensysplatformConnector(BaseConnector):
             "'target_type' must be either 'service_id' or 'web_origin'",
         )
 
-    def _start_tracked_scan(self, scans_rescan_input_body: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
+    def _start_tracked_scan(
+        self, scans_rescan_input_body: dict[str, Any]
+    ) -> tuple[dict[str, Any] | None, str | None]:
         try:
             with self._create_sdk() as sdk:
                 response = sdk.global_data.create_tracked_scan(
@@ -478,7 +526,9 @@ class CensysplatformConnector(BaseConnector):
         entries: list[dict[str, str]] = []
         truncated = False
 
-        def _append(change_type: str, change_path: str, before_value: Any, after_value: Any) -> None:
+        def _append(
+            change_type: str, change_path: str, before_value: Any, after_value: Any
+        ) -> None:
             nonlocal truncated
             if len(entries) >= max_entries:
                 truncated = True
@@ -563,7 +613,9 @@ class CensysplatformConnector(BaseConnector):
         try:
             ipaddress.ip_address(ip)
         except ValueError:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid IPv4 or IPv6 value in 'ip'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide a valid IPv4 or IPv6 value in 'ip'"
+            )
 
         if at_time and not self._validate_at_time(at_time):
             return action_result.set_status(
@@ -589,7 +641,9 @@ class CensysplatformConnector(BaseConnector):
 
         host_data = self._serialize(host)
         services = (host_data.get("services") or []) if isinstance(host_data, dict) else []
-        is_truncated_host = any(isinstance(service, dict) and service.get("representative_info") for service in services)
+        is_truncated_host = any(
+            isinstance(service, dict) and service.get("representative_info") for service in services
+        )
 
         if isinstance(host_data, dict):
             host_data["is_truncated_host"] = is_truncated_host
@@ -598,7 +652,11 @@ class CensysplatformConnector(BaseConnector):
 
         action_result.add_data(host_data if isinstance(host_data, dict) else {"host": host_data})
         action_result.update_summary(summary)
-        stem = "has many visible services and results are truncated" if is_truncated_host else "retrieved"
+        stem = (
+            "has many visible services and results are truncated"
+            if is_truncated_host
+            else "retrieved"
+        )
         return action_result.set_status(
             phantom.APP_SUCCESS,
             f"Host '{ip}' {stem} ({detail})",
@@ -611,7 +669,9 @@ class CensysplatformConnector(BaseConnector):
         try:
             ipaddress.ip_address(ip)
         except ValueError:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid IPv4 or IPv6 value in 'ip'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide a valid IPv4 or IPv6 value in 'ip'"
+            )
 
         try:
             with self._create_sdk() as sdk:
@@ -626,7 +686,9 @@ class CensysplatformConnector(BaseConnector):
                 f"Failed to retrieve host enrichment (status code: {err.status_code})",
             )
         except Exception as err:
-            return action_result.set_status(phantom.APP_ERROR, f"Failed to retrieve host enrichment: {err!s}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Failed to retrieve host enrichment: {err!s}"
+            )
 
         host_data = self._serialize(host)
         summary, detail = self._build_host_summary(host_data, ip)
@@ -661,12 +723,19 @@ class CensysplatformConnector(BaseConnector):
                 f"Failed to retrieve certificate (status code: {err.status_code})",
             )
         except Exception as err:
-            return action_result.set_status(phantom.APP_ERROR, f"Failed to retrieve certificate: {err!s}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Failed to retrieve certificate: {err!s}"
+            )
 
         cert_data = self._serialize(cert)
         display_name = fingerprint
         if isinstance(cert_data, dict):
-            display_name = cert_data.get("name") or cert_data.get("subject_dn") or cert_data.get("fingerprint_sha256") or fingerprint
+            display_name = (
+                cert_data.get("name")
+                or cert_data.get("subject_dn")
+                or cert_data.get("fingerprint_sha256")
+                or fingerprint
+            )
 
         action_result.add_data(cert_data if isinstance(cert_data, dict) else {"cert": cert_data})
         action_result.update_summary(
@@ -692,7 +761,9 @@ class CensysplatformConnector(BaseConnector):
             signing_text = "self-sign status unavailable"
         return action_result.set_status(
             phantom.APP_SUCCESS,
-            (f"Certificate '{display_name}' retrieved successfully ({signing_text}, {validity_text})"),
+            (
+                f"Certificate '{display_name}' retrieved successfully ({signing_text}, {validity_text})"
+            ),
         )
 
     def _handle_lookup_web_property(self, param: dict[str, Any]) -> int:
@@ -710,7 +781,9 @@ class CensysplatformConnector(BaseConnector):
         try:
             port = int(port)
         except (TypeError, ValueError):
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid numeric value in 'port'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide a valid numeric value in 'port'"
+            )
 
         if port < 1 or port > 65535:
             return action_result.set_status(phantom.APP_ERROR, "'port' must be between 1 and 65535")
@@ -736,23 +809,33 @@ class CensysplatformConnector(BaseConnector):
                 f"Failed to retrieve web property (status code: {err.status_code})",
             )
         except Exception as err:
-            return action_result.set_status(phantom.APP_ERROR, f"Failed to retrieve web property: {err!s}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Failed to retrieve web property: {err!s}"
+            )
 
         web_data = self._serialize(web_property)
         endpoints = []
         if isinstance(web_data, dict):
             endpoints = web_data.get("endpoints", [])
 
-        action_result.add_data(web_data if isinstance(web_data, dict) else {"web_property": web_data})
+        action_result.add_data(
+            web_data if isinstance(web_data, dict) else {"web_property": web_data}
+        )
         action_result.update_summary(
             {
                 "hostname": hostname,
                 "port": port,
                 "endpoint_count": len(endpoints) if isinstance(endpoints, list) else 0,
-                "endpoints": [endpoint.get("path") for endpoint in endpoints if isinstance(endpoint, dict) and endpoint.get("path")]
+                "endpoints": [
+                    endpoint.get("path")
+                    for endpoint in endpoints
+                    if isinstance(endpoint, dict) and endpoint.get("path")
+                ]
                 if isinstance(endpoints, list)
                 else [],
-                "scan_time": web_data.get("scan_time", "N/A") if isinstance(web_data, dict) else "N/A",
+                "scan_time": web_data.get("scan_time", "N/A")
+                if isinstance(web_data, dict)
+                else "N/A",
             }
         )
         return action_result.set_status(
@@ -766,12 +849,16 @@ class CensysplatformConnector(BaseConnector):
         page_size = param.get("page_size", 100)
 
         if not query:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a non-empty value in 'query'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide a non-empty value in 'query'"
+            )
 
         try:
             page_size = int(page_size)
         except (TypeError, ValueError):
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid numeric value in 'page_size'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide a valid numeric value in 'page_size'"
+            )
 
         if page_size < 1:
             return action_result.set_status(phantom.APP_ERROR, "'page_size' must be greater than 0")
@@ -798,7 +885,9 @@ class CensysplatformConnector(BaseConnector):
         if isinstance(result_data, dict):
             platform_search_url = f"{CENSYSPLATFORM_DEFAULT_UI_URL}/search?q={quote_plus(query)}"
             if self._organization_id:
-                platform_search_url = f"{platform_search_url}&org={quote_plus(self._organization_id)}"
+                platform_search_url = (
+                    f"{platform_search_url}&org={quote_plus(self._organization_id)}"
+                )
             result_data["platform_search_url"] = platform_search_url
             action_result.add_data(result_data)
             query_duration_millis = result_data.get("query_duration_millis")
@@ -815,10 +904,14 @@ class CensysplatformConnector(BaseConnector):
             action_result.add_data({"result": result_data})
             query_duration_millis = None
             total_hits = None
-        duration_seconds = float(query_duration_millis) / 1000 if query_duration_millis is not None else 0
+        duration_seconds = (
+            float(query_duration_millis) / 1000 if query_duration_millis is not None else 0
+        )
         return action_result.set_status(
             phantom.APP_SUCCESS,
-            (f"Search completed successfully (took {duration_seconds:.2f}s, found {int(total_hits or 0):,} result(s))"),
+            (
+                f"Search completed successfully (took {duration_seconds:.2f}s, found {int(total_hits or 0):,} result(s))"
+            ),
         )
 
     def _handle_get_host_event_history(self, param: dict[str, Any]) -> int:
@@ -830,9 +923,13 @@ class CensysplatformConnector(BaseConnector):
         try:
             ipaddress.ip_address(host_id)
         except ValueError:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid IPv4 or IPv6 value in 'host_id'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide a valid IPv4 or IPv6 value in 'host_id'"
+            )
 
-        start_time, start_error = self._parse_iso8601_param(start_time_raw, "start_time", required=True)
+        start_time, start_error = self._parse_iso8601_param(
+            start_time_raw, "start_time", required=True
+        )
         if start_error is not None:
             return action_result.set_status(phantom.APP_ERROR, start_error)
 
@@ -841,9 +938,13 @@ class CensysplatformConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, end_error)
 
         if start_time is None or end_time is None:
-            return action_result.set_status(phantom.APP_ERROR, "Both 'start_time' and 'end_time' are required")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Both 'start_time' and 'end_time' are required"
+            )
         if start_time < end_time:
-            return action_result.set_status(phantom.APP_ERROR, "'start_time' must be greater than or equal to 'end_time'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "'start_time' must be greater than or equal to 'end_time'"
+            )
 
         try:
             with self._create_sdk() as sdk:
@@ -860,7 +961,9 @@ class CensysplatformConnector(BaseConnector):
                 f"Failed to retrieve host event history (status code: {err.status_code})",
             )
         except Exception as err:
-            return action_result.set_status(phantom.APP_ERROR, f"Failed to retrieve host event history: {err!s}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Failed to retrieve host event history: {err!s}"
+            )
 
         timeline_data = self._serialize(timeline)
         if not isinstance(timeline_data, dict):
@@ -878,8 +981,13 @@ class CensysplatformConnector(BaseConnector):
             if event_time is not None:
                 event_timestamps.append(str(event_time))
             has_service_scanned = has_service_scanned or bool(event_payload.get("service_scanned"))
-            has_endpoint_scanned = has_endpoint_scanned or bool(event_payload.get("endpoint_scanned"))
-            has_dns_updates = has_dns_updates or bool(event_payload.get("forward_dns_resolved") or event_payload.get("reverse_dns_resolved"))
+            has_endpoint_scanned = has_endpoint_scanned or bool(
+                event_payload.get("endpoint_scanned")
+            )
+            has_dns_updates = has_dns_updates or bool(
+                event_payload.get("forward_dns_resolved")
+                or event_payload.get("reverse_dns_resolved")
+            )
 
         first_event_time = min(event_timestamps) if event_timestamps else "N/A"
         last_event_time = max(event_timestamps) if event_timestamps else "N/A"
@@ -918,13 +1026,19 @@ class CensysplatformConnector(BaseConnector):
         try:
             ipaddress.ip_address(host_id)
         except ValueError:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid IPv4 or IPv6 value in 'host_id'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide a valid IPv4 or IPv6 value in 'host_id'"
+            )
 
-        page_size, page_size_error = self._coerce_int_param(param.get("page_size", 100), "page_size")
+        page_size, page_size_error = self._coerce_int_param(
+            param.get("page_size", 100), "page_size"
+        )
         if page_size_error is not None:
             return action_result.set_status(phantom.APP_ERROR, page_size_error)
         if page_size is None or not 1 <= page_size <= 100:
-            return action_result.set_status(phantom.APP_ERROR, "'page_size' must be between 1 and 100")
+            return action_result.set_status(
+                phantom.APP_ERROR, "'page_size' must be between 1 and 100"
+            )
 
         start_time, start_error = self._parse_iso8601_param(start_time_raw, "start_time")
         if start_error is not None:
@@ -935,7 +1049,9 @@ class CensysplatformConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, end_error)
 
         if start_time is not None and end_time is not None and start_time > end_time:
-            return action_result.set_status(phantom.APP_ERROR, "'start_time' must be less than or equal to 'end_time'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "'start_time' must be less than or equal to 'end_time'"
+            )
 
         port = None
         if param.get("port") not in (None, ""):
@@ -943,10 +1059,14 @@ class CensysplatformConnector(BaseConnector):
             if port_error is not None:
                 return action_result.set_status(phantom.APP_ERROR, port_error)
             if port is None or not 1 <= port <= 65535:
-                return action_result.set_status(phantom.APP_ERROR, "'port' must be between 1 and 65535")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "'port' must be between 1 and 65535"
+                )
 
         if transport_protocol and transport_protocol not in {"tcp", "udp", "quic"}:
-            return action_result.set_status(phantom.APP_ERROR, "'transport_protocol' must be one of: tcp, udp, quic")
+            return action_result.set_status(
+                phantom.APP_ERROR, "'transport_protocol' must be one of: tcp, udp, quic"
+            )
 
         order_by = []
         if order_by_raw:
@@ -996,16 +1116,28 @@ class CensysplatformConnector(BaseConnector):
                 f"Failed to retrieve host service history (status code: {err.status_code})",
             )
         except Exception as err:
-            return action_result.set_status(phantom.APP_ERROR, f"Failed to retrieve host service history: {err!s}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Failed to retrieve host service history: {err!s}"
+            )
 
         result_data = self._serialize(result)
         if not isinstance(result_data, dict):
             result_data = {"result": result_data}
 
         ranges, next_page_token = self._extract_services_on_host_data(result_data)
-        range_ports = sorted({int(r.get("port")) for r in ranges if r.get("port") not in (None, "")})
-        range_protocols = sorted({str(r.get("protocol")) for r in ranges if r.get("protocol") not in (None, "")})
-        range_transport_protocols = sorted({str(r.get("transport_protocol")) for r in ranges if r.get("transport_protocol") not in (None, "")})
+        range_ports = sorted(
+            {int(r.get("port")) for r in ranges if r.get("port") not in (None, "")}
+        )
+        range_protocols = sorted(
+            {str(r.get("protocol")) for r in ranges if r.get("protocol") not in (None, "")}
+        )
+        range_transport_protocols = sorted(
+            {
+                str(r.get("transport_protocol"))
+                for r in ranges
+                if r.get("transport_protocol") not in (None, "")
+            }
+        )
         start_times = [str(r.get("start_time")) for r in ranges if r.get("start_time")]
         end_times = [str(r.get("end_time")) for r in ranges if r.get("end_time")]
 
@@ -1049,7 +1181,9 @@ class CensysplatformConnector(BaseConnector):
         if target_error is not None:
             return action_result.set_status(phantom.APP_ERROR, target_error)
         if target_type is None or target_value is None or request_body is None:
-            return action_result.set_status(phantom.APP_ERROR, "Unable to build the CensEye job request")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Unable to build the CensEye job request"
+            )
 
         page_size = CENSYSPLATFORM_CENS_EYE_DEFAULT_PAGE_SIZE
         wait_timeout_seconds = CENSYSPLATFORM_CENS_EYE_DEFAULT_WAIT_TIMEOUT_SECONDS
@@ -1057,20 +1191,34 @@ class CensysplatformConnector(BaseConnector):
         self.save_progress(f"Creating CensEye pivot job for {target_type} '{target_value}'...")
         initial_job, create_error = self._create_censeye_job(request_body)
         if create_error is not None:
-            return action_result.set_status(phantom.APP_ERROR, f"Failed to create CensEye job: {create_error}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Failed to create CensEye job: {create_error}"
+            )
         if initial_job is None:
-            return action_result.set_status(phantom.APP_ERROR, "CensEye job creation returned no result")
+            return action_result.set_status(
+                phantom.APP_ERROR, "CensEye job creation returned no result"
+            )
 
         job_id = str(initial_job.get("job_id") or "")
         if not job_id:
-            return action_result.set_status(phantom.APP_ERROR, "CensEye job creation did not return 'job_id'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "CensEye job creation did not return 'job_id'"
+            )
 
         poll_count = 0
         poll_interval = 3
         max_poll_interval = 15
         poll_start = time.monotonic()
         latest_job = initial_job
-        terminal_states = {"completed", "failed", "error", "cancelled", "canceled", "deleted", "expired"}
+        terminal_states = {
+            "completed",
+            "failed",
+            "error",
+            "cancelled",
+            "canceled",
+            "deleted",
+            "expired",
+        }
         latest_state = str(latest_job.get("state") or "unknown").lower()
 
         while latest_state not in terminal_states:
@@ -1108,9 +1256,13 @@ class CensysplatformConnector(BaseConnector):
 
             latest_job_response, status_error = self._get_censeye_job(job_id)
             if status_error is not None:
-                return action_result.set_status(phantom.APP_ERROR, f"Failed to retrieve CensEye job status: {status_error}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Failed to retrieve CensEye job status: {status_error}"
+                )
             if latest_job_response is None:
-                return action_result.set_status(phantom.APP_ERROR, "CensEye job status response returned no result")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "CensEye job status response returned no result"
+                )
 
             latest_job = latest_job_response
             latest_state = str(latest_job.get("state") or "unknown").lower()
@@ -1147,9 +1299,13 @@ class CensysplatformConnector(BaseConnector):
 
         job_results, results_error = self._get_censeye_job_results(job_id, page_size=page_size)
         if results_error is not None:
-            return action_result.set_status(phantom.APP_ERROR, f"Failed to retrieve CensEye job results: {results_error}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Failed to retrieve CensEye job results: {results_error}"
+            )
         if job_results is None:
-            return action_result.set_status(phantom.APP_ERROR, "CensEye job results response returned no result")
+            return action_result.set_status(
+                phantom.APP_ERROR, "CensEye job results response returned no result"
+            )
 
         result_rows = job_results.get("results")
         if not isinstance(result_rows, list):
@@ -1185,27 +1341,47 @@ class CensysplatformConnector(BaseConnector):
 
     def _handle_live_rescan(self, param: dict[str, Any]) -> int:
         action_result = self.add_action_result(ActionResult(dict(param)))
-        target_type, scans_rescan_input_body, target_descriptor, build_error = self._build_rescan_body(param)
+        target_type, scans_rescan_input_body, target_descriptor, build_error = (
+            self._build_rescan_body(param)
+        )
         if build_error is not None:
             return action_result.set_status(phantom.APP_ERROR, build_error)
         if scans_rescan_input_body is None or target_type is None:
-            return action_result.set_status(phantom.APP_ERROR, "Unable to build live-rescan request body")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Unable to build live-rescan request body"
+            )
 
-        wait_timeout_seconds, timeout_error = self._coerce_int_param(param.get("wait_timeout_seconds", 900), "wait_timeout_seconds")
+        wait_timeout_seconds, timeout_error = self._coerce_int_param(
+            param.get("wait_timeout_seconds", 900), "wait_timeout_seconds"
+        )
         if timeout_error is not None:
             return action_result.set_status(phantom.APP_ERROR, timeout_error)
         if wait_timeout_seconds is None or wait_timeout_seconds < 1:
-            return action_result.set_status(phantom.APP_ERROR, "'wait_timeout_seconds' must be greater than 0")
+            return action_result.set_status(
+                phantom.APP_ERROR, "'wait_timeout_seconds' must be greater than 0"
+            )
 
-        max_diff_entries, max_diff_entries_error = self._coerce_int_param(param.get("max_diff_entries", 200), "max_diff_entries")
+        max_diff_entries, max_diff_entries_error = self._coerce_int_param(
+            param.get("max_diff_entries", 200), "max_diff_entries"
+        )
         if max_diff_entries_error is not None:
             return action_result.set_status(phantom.APP_ERROR, max_diff_entries_error)
         if max_diff_entries is None or max_diff_entries < 1:
-            return action_result.set_status(phantom.APP_ERROR, "'max_diff_entries' must be greater than 0")
+            return action_result.set_status(
+                phantom.APP_ERROR, "'max_diff_entries' must be greater than 0"
+            )
 
         request_target = scans_rescan_input_body.get("target", {})
-        request_service_id = request_target.get("service_id") if isinstance(request_target.get("service_id"), dict) else {}
-        request_web_origin = request_target.get("web_origin") if isinstance(request_target.get("web_origin"), dict) else {}
+        request_service_id = (
+            request_target.get("service_id")
+            if isinstance(request_target.get("service_id"), dict)
+            else {}
+        )
+        request_web_origin = (
+            request_target.get("web_origin")
+            if isinstance(request_target.get("web_origin"), dict)
+            else {}
+        )
 
         pre_lookup: dict[str, Any] = {}
         try:
@@ -1217,7 +1393,11 @@ class CensysplatformConnector(BaseConnector):
                         organization_id=self._organization_id,
                     )
                     pre_lookup["result"] = self._serialize(pre_host_response.result.result.resource)
-                elif isinstance(request_web_origin, dict) and request_web_origin.get("hostname") and request_web_origin.get("port") is not None:
+                elif (
+                    isinstance(request_web_origin, dict)
+                    and request_web_origin.get("hostname")
+                    and request_web_origin.get("port") is not None
+                ):
                     pre_lookup["lookup_type"] = "web_property"
                     pre_webproperty_id = f"{request_web_origin.get('hostname')}:{int(request_web_origin.get('port'))}"
                     pre_web_response = sdk.global_data.get_web_property(
@@ -1228,16 +1408,22 @@ class CensysplatformConnector(BaseConnector):
         except Exception as err:
             pre_lookup["lookup_error"] = str(err)
 
-        self.save_progress(f"Starting live rescan for '{target_descriptor}' and waiting for completion...")
+        self.save_progress(
+            f"Starting live rescan for '{target_descriptor}' and waiting for completion..."
+        )
         initial_scan_data, start_error = self._start_tracked_scan(scans_rescan_input_body)
         if start_error is not None:
             return action_result.set_status(phantom.APP_ERROR, start_error)
         if initial_scan_data is None:
-            return action_result.set_status(phantom.APP_ERROR, "Live rescan did not return a tracked scan")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Live rescan did not return a tracked scan"
+            )
 
         tracked_scan_id = str(initial_scan_data.get("tracked_scan_id") or "")
         if not tracked_scan_id:
-            return action_result.set_status(phantom.APP_ERROR, "Live rescan response did not include 'tracked_scan_id'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Live rescan response did not include 'tracked_scan_id'"
+            )
 
         poll_count = 0
         poll_interval = 5
@@ -1259,7 +1445,9 @@ class CensysplatformConnector(BaseConnector):
                     f"No scan data was returned while polling '{tracked_scan_id}'",
                 )
             completed = bool(latest_scan_data.get("completed"))
-            self.save_progress(f"Polling '{tracked_scan_id}' (attempt {poll_count}, completed={completed})")
+            self.save_progress(
+                f"Polling '{tracked_scan_id}' (attempt {poll_count}, completed={completed})"
+            )
 
         duration_seconds = round(time.monotonic() - poll_start, 2)
         if not completed:
@@ -1292,12 +1480,26 @@ class CensysplatformConnector(BaseConnector):
 
         status_counts = self._task_status_counts(latest_scan_data)
         latest_task_status = self._latest_task_status(latest_scan_data)
-        terminal_failure = status_counts.get("rejected", 0) > 0 or status_counts.get("timed_out", 0) > 0
+        terminal_failure = (
+            status_counts.get("rejected", 0) > 0 or status_counts.get("timed_out", 0) > 0
+        )
 
         post_lookup: dict[str, Any] = {}
-        target = latest_scan_data.get("target") if isinstance(latest_scan_data.get("target"), dict) else {}
-        service_id = target.get("service_id") if isinstance(target.get("service_id"), dict) else request_service_id
-        web_origin = target.get("web_origin") if isinstance(target.get("web_origin"), dict) else request_web_origin
+        target = (
+            latest_scan_data.get("target")
+            if isinstance(latest_scan_data.get("target"), dict)
+            else {}
+        )
+        service_id = (
+            target.get("service_id")
+            if isinstance(target.get("service_id"), dict)
+            else request_service_id
+        )
+        web_origin = (
+            target.get("web_origin")
+            if isinstance(target.get("web_origin"), dict)
+            else request_web_origin
+        )
 
         try:
             with self._create_sdk() as sdk:
@@ -1308,7 +1510,11 @@ class CensysplatformConnector(BaseConnector):
                         organization_id=self._organization_id,
                     )
                     post_lookup["result"] = self._serialize(host_response.result.result.resource)
-                elif isinstance(web_origin, dict) and web_origin.get("hostname") and web_origin.get("port") is not None:
+                elif (
+                    isinstance(web_origin, dict)
+                    and web_origin.get("hostname")
+                    and web_origin.get("port") is not None
+                ):
                     post_lookup["lookup_type"] = "web_property"
                     webproperty_id = f"{web_origin.get('hostname')}:{int(web_origin.get('port'))}"
                     web_response = sdk.global_data.get_web_property(

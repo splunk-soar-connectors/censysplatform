@@ -17,7 +17,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 SEARCH_WIDGET_MAX_HITS = 50
 
 

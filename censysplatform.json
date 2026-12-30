@@ -10,11 +10,11 @@
     "product_version_regex": ".*",
     "publisher": "Censys",
     "license": "Copyright (c) 2026 Censys",
-    "app_version": "1.2.0",
+    "app_version": "1.3.0",
     "latest_tested_versions": [
         "Censys Platform API v3"
     ],
-    "utctime_updated": "2026-09-07T11:02:24.752809Z",
+    "utctime_updated": "2026-12-30T05:55:50.849614Z",
     "package_name": "phantom_censysplatform",
     "main_module": "censysplatform_connector.py",
     "app_config_render": "default",
